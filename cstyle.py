@@ -70,7 +70,7 @@ def node_is_pointer(node, arrays_are_pointers):
 
 class CStyle(object):
     """CStyle checker"""
-    def __init__(self, config_file=None, files=None):
+    def __init__(self, config_file=None, files=None, encoding=None):
         self.options_map = {
             'ignore_leading_underscores': {
                 'type': bool,
@@ -127,7 +127,10 @@ class CStyle(object):
                  for kind in clang.cindex.CursorKind.get_all_kinds()}
         config = configparser.ConfigParser()
         if config_file is not None:
-            config.read(config_file, encoding='utf-8')
+            if encoding is not None:
+                config.read(config_file, encoding=encoding)
+            else:
+                config.read(config_file)
             rules = config_section_to_dict(config, 'Rules')
             self.rules_db = {kinds[kind]: re.compile(pattern)
                              for (kind, pattern) in list(rules.items())}
@@ -293,6 +296,9 @@ def main():
                         help='Set the template used to display messages.')
     parser.add_argument('FILES', metavar='FILE', nargs='*',
                         help='files to check')
+    parser.add_argument('--encoding', dest='encoding',
+                        default='utf-8',
+                        help='specify encoding of source file.')
     args = parser.parse_args()
     if args.generate_config:
         sys.stdout.write(CStyle().generate_config())
@@ -302,7 +308,7 @@ def main():
         parser.print_help()
         return 0
 
-    errors = CStyle(args.config, args.FILES).check()
+    errors = CStyle(args.config, args.FILES, args.encoding).check()
     for error in errors:
         sys.stderr.write(args.template.format(file=error['file'],
                                               line=error['line'],
