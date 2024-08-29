@@ -1,26 +1,35 @@
 # CStyle
 
-[![License GPL 3](https://img.shields.io/badge/license-GPL_3-green.svg)](http://www.gnu.org/licenses/gpl-3.0.txt)
-[![Build Status](https://travis-ci.org/alexmurray/cstyle.svg?branch=master)](https://travis-ci.org/alexmurray/cstyle)
-[![Coverage Status](https://coveralls.io/repos/github/alexmurray/cstyle/badge.svg?branch=master&bust=2)](https://coveralls.io/github/alexmurray/cstyle?branch=master)
-[![Code Climate](https://codeclimate.com/github/alexmurray/cstyle/badges/gpa.svg)](https://codeclimate.com/github/alexmurray/cstyle)
+C/C++ 代码风格检查工具。
 
-CStyle is a simple tool to check the conformance of C/C++ coding against a
-predefined style convention for variable / function naming etc.
+源： [https://github.com/alexmurray/cstyle](https://github.com/alexmurray/cstyle)
 
-CStyle uses libclang to parse and identify elements (variable declarations,
-function names / parameters etc) and then simply checks each against a list of
-rules.
+## 依赖
 
-## Installation
+* python3
+* python-clang
 
-    git clone https://github.com/alexmurray/cstyle.git
+## 安装
+
+    git clone http://gitlab.cloud.com/hardware-and-embedded-software/code-check-tool/cstyle.git
     cd cstyle
     pip3 install .
-    cstyle --generate-config > ~/.cstyle
-    # edit ~/.cstyle as required
+    pip install libclang
+    pip install pyinstaller
 
-## Usage
+### 打包独立的可执行程序
+
+在 `cstyle` 文件夹下创建 `app` 目录，打开 `PowerShell` ，进入 `app` 目录，运行以下命令进行打包：
+
+```powershell
+pyinstaller -F --% ..\cstyle.py --add-data C:\Users\admin\AppData\Local\Programs\Python\Python310\Lib\site-packages\clang\native\libclang.dll;.
+```
+
+该命令会将 `libclang.dll` 库也打进去（注意，按实际情况修改 `libclang.dll` 的路径），否则执行的时候会找不到 `libclang.dll` 库。
+
+生成的可执行文件 `cstyle.exe` 在 `app\dist` 目录内。
+
+## 使用方法
 
 `cstyle` supports a few command-line arguments:
 
@@ -39,7 +48,7 @@ rules.
 
 See `cstyle --help` for more details.
 
-## Configuration
+## 配置
 
 CStyle is configured using a configuration file (a sample configuration can be
 automatically generated with the `--generate-config` command-line
@@ -83,19 +92,16 @@ for the `CursorKind` type. NOTE: In the cstyle configuration file, each kind is
 specified as lowercase without the `CXCursor_` prefix, with the CamelCase suffix
 written in snake_case.
 
-## Requirements
+### 在 Keil 中集成 CStyle
 
-* python3
-* python-clang
+按如下步骤进行配置：
 
-## Emacs Integration
+- 点击 `Tools` 菜单，在弹出的窗口中新建菜单项：`cstyle !E`
+- 在 `Command` 文本框中输入要调用的程序，即 `cstyle`
+- 在 `Arguments` 文本框中输入传给 `cstyle` 的命令选项：`!E --config $PLint\rules.cstyle --msg-template "{file}({line},{column}): {reason}"`
 
-To integrate with Emacs there are two options - either standalone or via [flycheck](http://flycheck.org).
+- 勾选右侧的 `Run Minimized` 选项
 
-For standalone usage see [cstyle.el](https://github.com/alexmurray/cstyle.el).
+在 Keil 工程所在的目录内创建 `Lint` 目录，将为 `cstyle` 编写的规则文件命名为 `rules.cstyle`，放到该目录内。
 
-To integrate with flycheck see [flycheck-cstyle](https://github.com/alexmurray/flycheck-cstyle).
-
-## Vim Integration
-
-To integrate with vim via [syntastic](https://github.com/scrooloose/syntastic) see [syntastic-cstyle](https://github.com/alexmurray/syntastic-cstyle).
+打开某个文件，点击 `Tools` 菜单，下拉菜单的最下面会出现 `cstyle` 条目，条目里面会显示当前打开的文件名，点击该条目开始对当前文件进行编码风格检查，检查的结果会显示在 `Build Output` 窗口内，点击输出条目，即可跳转到文件对应的位置。
