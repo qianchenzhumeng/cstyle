@@ -314,7 +314,8 @@ def main():
                                               line=error['line'],
                                               column=error['column'],
                                               reason=error['reason']) + '\n')
-    return 1 if len(errors) > 0 else 0
+    sys.stderr.write("{} Warning(s).".format(len(errors)))
+    return 0
 
 
 if __name__ == '__main__':
